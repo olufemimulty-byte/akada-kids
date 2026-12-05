@@ -227,6 +227,7 @@ const ACTS = {
   learn: { e: '🃏', t: 'Learn' }, quiz: { e: '👆', t: 'Tap & Find' }, memory: { e: '🧠', t: 'Memory' },
   trace: { e: '✍️', t: 'Trace' }, count: { e: '🧮', t: 'Count' }, notes: { e: '💵', t: 'Know your Naira' },
   market: { e: '🛒', t: 'Market Shopping' }, story: { e: '📖', t: 'Stories' },
+  challenge: { e: '🔥', t: 'Brain Challenge' },
 };
 function renderTopic(id) {
   const t = topicById(id);
@@ -234,7 +235,7 @@ function renderTopic(id) {
   const p = S.progress[t.id] || {};
   screen(`
     <div class="topic-hero" style="--c:${t.color}"><span>${t.emoji}</span><h2>${h(t.title)}</h2></div>
-    <div class="acts">${t.acts.map((a) => `<button class="act" data-a="${a}" style="--c:${t.color}">
+    <div class="acts">${t.acts.filter((a) => a !== 'challenge' || S.profile.age !== 'little').map((a) => `<button class="act" data-a="${a}" style="--c:${t.color}">
       <span class="ae">${ACTS[a].e}</span><span class="at">${ACTS[a].t}</span>
       <span class="as">${[1, 2, 3].map((k) => (p[a] >= k ? '⭐' : '☆')).join('')}</span></button>`).join('')}</div>`,
   { title: t.title, back: renderHome });
@@ -243,7 +244,7 @@ function renderTopic(id) {
 }
 function startAct(t, a) {
   if (limitReached()) return renderRest();
-  ({ learn: runLearn, quiz: runQuiz, memory: runMemory, trace: runTrace, count: runCount, notes: runNotes, market: runMarket }[a])(t, a);
+  ({ learn: runLearn, quiz: runQuiz, memory: runMemory, trace: runTrace, count: runCount, notes: runNotes, market: runMarket, challenge: runChallenge }[a])(t, a);
 }
 
 /* ---------- Learn (flash cards) ---------- */
@@ -547,37 +548,43 @@ function runStory(si) {
   const hard = pool.filter((q) => q.lv === 3), easy = pool.filter((q) => q.lv < 3);
   const chosen = (age === 'middle' ? [...shuffle(easy).slice(0, Math.max(0, count - hard.length)), ...hard] : pool.slice(0, count))
     .slice(0, count).sort((a, b) => a.lv - b.lv);
-  const nOpts = age === 'little' ? 3 : 4;
-  let qi = 0, firstTry = 0;
   const lookBack = () => modal(`<h2>📖 ${h(st.title)}</h2><div class="lookback">${st.pages.map((p, k) => `<p><b>${k + 1}.</b> ${h(p.t)}</p>`).join('')}</div>`);
+  const question = () => runQuestions({ title: st.title, qs: chosen, nOpts: age === 'little' ? 3 : 4, back: renderStories, lookBack,
+    done: (stars, note) => finish(t, 's' + si, stars, renderStories, note) });
+  page();
+}
+
+/* ---------- Shared multiple-choice quiz (stories + Brain Challenge) ---------- */
+function runQuestions({ title, qs, nOpts = 4, back, lookBack, done }) {
+  let qi = 0, firstTry = 0;
   const question = () => {
-    if (qi === chosen.length) {
-      const ratio = firstTry / chosen.length;
-      return finish(t, 's' + si, ratio >= 0.85 ? 3 : ratio >= 0.6 ? 2 : 1, renderStories, `You got ${firstTry} of ${chosen.length} questions right the first time!`);
+    if (qi === qs.length) {
+      const ratio = firstTry / qs.length;
+      return done(ratio >= 0.85 ? 3 : ratio >= 0.6 ? 2 : 1, `You got ${firstTry} of ${qs.length} questions right the first time!`);
     }
-    const q = chosen[qi];
+    const q = qs[qi];
     const opts = shuffle([{ o: q.o[0], ok: true }, ...shuffle(q.o.slice(1)).slice(0, nOpts - 1).map((o) => ({ o, ok: false }))]);
-    let tries = 0, done = false;
-    const tag = ['', '🧠 Remember', '🔎 Understand', '🔥 Think hard'][q.lv];
-    screen(`${progressDots(qi, chosen.length)}
-      <div class="qhead"><span class="lvtag lv${q.lv}">${tag}</span><span class="count">Question ${qi + 1} of ${chosen.length}</span></div>
+    let tries = 0, over = false;
+    const tag = q.lv ? ['', '🧠 Remember', '🔎 Understand', '🔥 Think hard'][q.lv] : '';
+    screen(`${progressDots(qi, qs.length)}
+      <div class="qhead">${tag ? `<span class="lvtag lv${q.lv}">${tag}</span>` : '<span></span>'}<span class="count">Question ${qi + 1} of ${qs.length}</span></div>
       <div class="prompt qprompt"><div>${h(q.q)}</div><button class="iconbtn" id="rep" aria-label="Hear again">🔊</button></div>
       <div class="answers">${opts.map((x, k) => `<button class="btn answer" data-k="${k}">${h(x.o)}</button>`).join('')}</div>
       <div id="why"></div>
-      <button class="btn wide" id="look">📖 Look back at the story</button>`,
-    { title: st.title, back: renderStories });
+      ${lookBack ? '<button class="btn wide" id="look">📖 Look back at the story</button>' : ''}`,
+    { title, back });
     say(q.q); document.getElementById('rep').onclick = () => say(q.q);
-    document.getElementById('look').onclick = lookBack;
+    if (lookBack) document.getElementById('look').onclick = lookBack;
     const reveal = (good) => {
-      done = true;
+      over = true;
       document.querySelectorAll('.answer').forEach((b) => { b.disabled = !opts[+b.dataset.k].ok; if (opts[+b.dataset.k].ok) b.classList.add('right'); });
       document.getElementById('why').innerHTML = `<div class="whybox ${good ? 'good' : ''}"><b>${good ? pick(CHEERS) : 'Here is the answer:'}</b> ${h(q.why)}</div>
-        <button class="btn primary wide" id="nextq">${qi === chosen.length - 1 ? 'See my stars ⭐' : 'Next question ▶'}</button>`;
+        <button class="btn primary wide" id="nextq">${qi === qs.length - 1 ? 'See my stars ⭐' : 'Next question ▶'}</button>`;
       say((good ? pick(CHEERS) + ' ' : 'The answer is: ' + q.o[0] + '. ') + q.why);
       document.getElementById('nextq').onclick = () => { qi++; sfx.tap(); question(); };
     };
     document.querySelectorAll('.answer').forEach((b) => (b.onclick = () => {
-      if (done || b.classList.contains('wrong')) return;
+      if (over || b.classList.contains('wrong')) return;
       if (opts[+b.dataset.k].ok) { if (tries === 0) firstTry++; sfx.good(); reveal(true); }
       else {
         tries++; b.classList.add('wrong'); sfx.bad();
@@ -585,7 +592,15 @@ function runStory(si) {
       }
     }));
   };
-  page();
+  question();
+}
+
+/* ---------- Brain Challenge (ages 5–8) ---------- */
+function runChallenge(t) {
+  const big = S.profile.age === 'big';
+  const qs = CHALLENGE.make(t.id, big ? 3 : 2, big ? 10 : 8);
+  if (!qs.length) { toast('No questions yet', false); return renderTopic(t.id); }
+  runQuestions({ title: `${t.title} · Brain Challenge`, qs, back: () => renderTopic(t.id), done: (stars, note) => finish(t, 'challenge', stars, null, note) });
 }
 
 /* ---------- Rewards ---------- */

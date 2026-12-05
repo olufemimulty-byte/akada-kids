@@ -5,7 +5,7 @@ const LANGS = { yo: 'Yoruba', ig: 'Igbo', ha: 'Hausa' };
 const TOPICS = [
   {
     id: 'abc', title: 'ABC', emoji: '🔤', color: '#ff7a45',
-    acts: ['learn', 'quiz', 'trace', 'memory'],
+    acts: ['learn', 'quiz', 'trace', 'memory', 'challenge'],
     items: [
       { letter: 'A', en: 'Akara', e: '🧆' }, { letter: 'B', en: 'Bus', e: '🚌' },
       { letter: 'C', en: 'Cow', e: '🐄' }, { letter: 'D', en: 'Drum', e: '🥁' },
@@ -24,7 +24,7 @@ const TOPICS = [
   },
   {
     id: 'num', title: '123', emoji: '🔢', color: '#3b82f6',
-    acts: ['learn', 'count', 'quiz', 'memory'],
+    acts: ['learn', 'count', 'quiz', 'memory', 'challenge'],
     items: [
       { n: 1, en: 'One', yo: 'Ọ̀kan', ig: 'Otu', ha: 'Ɗaya', e: '🥭' },
       { n: 2, en: 'Two', yo: 'Èjì', ig: 'Abụọ', ha: 'Biyu', e: '🍊' },
@@ -40,7 +40,7 @@ const TOPICS = [
   },
   {
     id: 'col', title: 'Colours', emoji: '🎨', color: '#a855f7',
-    acts: ['learn', 'quiz', 'memory'],
+    acts: ['learn', 'quiz', 'memory', 'challenge'],
     items: [
       { en: 'Red', hex: '#e53935', yo: 'Pupa', ig: 'Uhie', ha: 'Ja', fact: 'Red like fresh tomatoes and pepper!' },
       { en: 'Green', hex: '#0e9f6e', yo: 'Àwọ̀ ewé', ig: 'Akwụkwọ ndụ', ha: 'Kore', fact: 'Green like the Nigerian flag and fresh leaves.' },
@@ -56,7 +56,7 @@ const TOPICS = [
   },
   {
     id: 'ani', title: 'Animals', emoji: '🦁', color: '#f59e0b',
-    acts: ['learn', 'quiz', 'memory'],
+    acts: ['learn', 'quiz', 'memory', 'challenge'],
     items: [
       { en: 'Cat', e: '🐈', yo: 'Ológbò', ig: 'Nwamba', ha: 'Mage', fact: 'Cats say meow and love to nap in the sun.' },
       { en: 'Dog', e: '🐕', yo: 'Ajá', ig: 'Nkịta', ha: 'Kare', fact: 'Dogs say woof! They guard the compound.' },
@@ -74,7 +74,7 @@ const TOPICS = [
   },
   {
     id: 'food', title: 'Naija Food', emoji: '🍛', color: '#ef4444',
-    acts: ['learn', 'quiz', 'memory'],
+    acts: ['learn', 'quiz', 'memory', 'challenge'],
     items: [
       { en: 'Jollof rice', e: '🍛', fact: 'Jollof rice is the star of every Naija party!' },
       { en: 'Akara', e: '🧆', yo: 'Àkàrà', ig: 'Akara', ha: 'Kosai', fact: 'Akara is made from beans and fried until golden.' },
@@ -92,7 +92,7 @@ const TOPICS = [
   },
   {
     id: 'body', title: 'My Body', emoji: '🧒🏾', color: '#ec4899',
-    acts: ['learn', 'quiz', 'memory'],
+    acts: ['learn', 'quiz', 'memory', 'challenge'],
     items: [
       { en: 'Head', e: '🙆🏾', yo: 'Orí', ig: 'Isi', ha: 'Kai', fact: 'Touch your head!' },
       { en: 'Eye', e: '👁️', yo: 'Ojú', ig: 'Anya', ha: 'Ido', fact: 'We see with our eyes. Blink blink!' },
@@ -106,7 +106,7 @@ const TOPICS = [
   },
   {
     id: 'greet', title: 'Greetings', emoji: '👋🏾', color: '#14b8a6',
-    acts: ['learn', 'quiz'],
+    acts: ['learn', 'quiz', 'challenge'],
     items: [
       { en: 'Good morning', e: '🌅', when: 'When you wake up in the morning', yo: 'Ẹ káàárọ̀', ig: 'Ụtụtụ ọma', ha: 'Ina kwana', fact: 'In many homes, children kneel or bow to greet elders in the morning.' },
       { en: 'Good night', e: '🌙', when: 'When it is time to sleep', yo: 'Ó dàárọ̀', ig: 'Ka chi foo', ha: 'Sai da safe' },
@@ -120,7 +120,7 @@ const TOPICS = [
   },
   {
     id: 'shape', title: 'Shapes', emoji: '🔺', color: '#6366f1',
-    acts: ['learn', 'quiz', 'memory'],
+    acts: ['learn', 'quiz', 'memory', 'challenge'],
     items: [
       { en: 'Circle', shape: 'circle', fact: 'A circle is round like a puff-puff.' },
       { en: 'Square', shape: 'square', fact: 'A square has 4 sides, all the same.' },
@@ -134,7 +134,7 @@ const TOPICS = [
   },
   {
     id: 'naira', title: 'Naira Market', emoji: '💵', color: '#0e9f6e',
-    acts: ['notes', 'market'],
+    acts: ['notes', 'market', 'challenge'],
     items: [],
   },
   {

@@ -17,6 +17,8 @@
 | 💵 Naira Market | Know your notes, shop at the market and pay the exact price |
 | 📖 Story Time | 6 original 10-page stories set across Nigeria (Enugu, Kano, Lagos, Delta, Nsukka), each with 8 questions: remember, understand and think-hard (maths, word meanings, lessons), with explanations |
 
+Every world (except Story Time) also has a 🔥 **Brain Challenge** for ages 5–8: fresh questions each time, covering spelling, word problems, times tables, sharing, number patterns, translating English ↔ Yoruba/Igbo/Hausa, naira change and comparing money, shapes and solids, and good manners. Ages 7–8 get harder questions and 10 per round.
+
 Plus: stars, a sticker book, a daily streak, and a grown-ups area (maths gate, progress, daily screen-time limit, language, voice speed).
 
 ## Install on a phone
