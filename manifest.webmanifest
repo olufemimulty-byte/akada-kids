@@ -1,0 +1,19 @@
+{
+  "name": "Akada Kids: Learn & Play the Naija Way",
+  "short_name": "Akada Kids",
+  "description": "Free learning games for Nigerian children: ABC, 123, colours, animals, Naija food, Yoruba, Igbo and Hausa words, naira money skills and stories.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff7e6",
+  "theme_color": "#0e9f6e",
+  "lang": "en-NG",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

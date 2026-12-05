@@ -1,0 +1,39 @@
+# Akada Kids 🐢
+
+**Learn & play the Naija way.** A free, ad-free learning app for Nigerian children aged 2–8. It runs in the phone's browser and installs to the home screen like a normal app. It keeps working with no data.
+
+▶ **Play:** https://olufemimulty-byte.github.io/akada-kids/
+📲 **Get it on your phone:** https://olufemimulty-byte.github.io/akada-kids/install.html
+
+![QR code](icons/qr.png)
+
+## What's inside
+| World | Games |
+|---|---|
+| 🔤 ABC | Learn cards (A for Akara, J for Jollof…), Tap & Find, Letter tracing, Memory |
+| 🔢 123 | Learn 1–10 in English + Yoruba/Igbo/Hausa, Counting, Tap & Find, Memory |
+| 🎨 Colours · 🦁 Animals · 🍛 Naija Food · 🧒🏾 My Body · 🔺 Shapes | Learn, Tap & Find, Memory |
+| 👋🏾 Greetings | When to say Ẹ káàárọ̀ / Ụtụtụ ọma / Ina kwana, and more |
+| 💵 Naira Market | Know your notes, shop at the market and pay the exact price |
+| 📖 Story Time | 4 original read-aloud stories with a question at the end |
+
+Plus: stars, a sticker book, a daily streak, and a grown-ups area (maths gate, progress, daily screen-time limit, language, voice speed).
+
+## Install on a phone
+- **Android (Chrome):** open the link, tap **Install** (or ⋮ → *Install app*).
+- **iPhone (Safari):** open the link, tap **Share** → **Add to Home Screen**.
+
+## Run locally
+```
+python -m http.server 8000
+```
+Then open http://localhost:8000.
+
+## Project layout
+- `index.html`, `styles.css`, `app.js`: the app
+- `data.js`: all words, stories and prices. Add content here.
+- `sw.js`, `manifest.webmanifest`: offline support and install
+- `DESIGN.md`: what we learned from Lingokids and how Akada Kids differs
+
+## Content
+Yoruba, Igbo and Hausa words should be reviewed by native speakers. Corrections are welcome in `data.js`. All stories, characters and art are original.

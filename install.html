@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get Akada Kids on your phone</title>
+  <meta name="theme-color" content="#0e9f6e">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <style>
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #fff7e6; color: #1f2937; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 2rem 1rem; text-align: center; }
+    .logo { width: 110px; border-radius: 26px; box-shadow: 0 8px 24px #0002; }
+    h1 { color: #0e9f6e; font-size: 2.4rem; margin: .6rem 0 .2rem; }
+    .tag { color: #ff7a45; font-weight: 700; font-size: 1.2rem; margin-top: 0; }
+    .qr { background: #fff; display: inline-block; padding: 1rem; border-radius: 20px; box-shadow: 0 8px 24px #0001; margin: 1rem 0; }
+    .qr img { width: 240px; height: 240px; display: block; image-rendering: pixelated; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; text-align: left; margin-top: 1rem; }
+    .box { background: #fff; border-radius: 18px; padding: 1rem 1.3rem; box-shadow: 0 6px 0 #0001; }
+    .box h2 { margin: .2rem 0; font-size: 1.3rem; }
+    ol { padding-left: 1.2rem; line-height: 1.7; }
+    .play { display: inline-block; margin-top: 1rem; background: #0e9f6e; color: #fff; text-decoration: none; font-weight: 800; font-size: 1.3rem; padding: .9rem 2rem; border-radius: 18px; box-shadow: 0 5px 0 #085f42; }
+    .url { font-family: Consolas, monospace; background: #fff; padding: .3rem .6rem; border-radius: 8px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <img class="logo" src="icons/icon-192.png" alt="Akada Kids logo">
+    <h1>Akada Kids</h1>
+    <p class="tag">Learn &amp; play the Naija way: free, no ads, works offline</p>
+    <div class="qr"><img src="icons/qr.png" alt="QR code to open Akada Kids"></div>
+    <p>Scan with your phone camera, or open: <span class="url" id="u"></span></p>
+    <div class="cols">
+      <div class="box"><h2>🤖 Android</h2><ol><li>Open the link in <b>Chrome</b></li><li>Tap <b>Install</b> on the home screen of the app, or the menu <b>⋮</b> → <b>Install app</b> / <b>Add to Home screen</b></li><li>Open <b>Akada Kids</b> from your phone's apps. It works without data.</li></ol></div>
+      <div class="box"><h2>🍎 iPhone / iPad</h2><ol><li>Open the link in <b>Safari</b></li><li>Tap <b>Share</b> ⬆️</li><li>Tap <b>Add to Home Screen</b> → <b>Add</b></li></ol></div>
+      <div class="box"><h2>💻 Computer</h2><ol><li>Open the link in Chrome or Edge</li><li>Click the install icon ⊕ in the address bar</li></ol></div>
+    </div>
+    <a class="play" href="./">▶ Play now</a>
+  </div>
+  <script>document.getElementById('u').textContent = new URL('./', location.href).href;</script>
+</body>
+</html>
