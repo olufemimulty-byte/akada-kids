@@ -1,7 +1,7 @@
 // Akada Kids service worker: makes the app work offline.
-const CACHE = 'akada-kids-v1';
+const CACHE = 'akada-kids-v2';
 const ASSETS = [
-  './', './index.html', './styles.css', './data.js', './app.js', './manifest.webmanifest',
+  './', './index.html', './styles.css?v=2', './data.js?v=2', './stories.js?v=2', './app.js?v=2', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
 ];
 
@@ -23,10 +23,16 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match('./index.html')));
     return;
   }
-  // Everything else (our files + Google Fonts): cached copy first, refresh in the background.
-  if (url.origin === location.origin || url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')) {
+  // Our own files: network first so updates arrive at once, cached copy when offline.
+  if (url.origin === location.origin) {
+    e.respondWith(fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
+      .catch(() => caches.match(req)));
+    return;
+  }
+  // Google Fonts: cached copy first, refresh in the background.
+  if (url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')) {
     e.respondWith(caches.match(req).then((hit) => {
-      const net = fetch(req).then((res) => { if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; }).catch(() => hit);
+      const net = fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => hit);
       return hit || net;
     }));
   }

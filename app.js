@@ -520,7 +520,7 @@ function runMarket(t) {
 function renderStories() {
   const p = S.progress.story || {};
   screen(`<div class="topic-hero" style="--c:#8b5cf6"><span>📖</span><h2>Story Time</h2></div>
-    <div class="acts">${STORIES.map((s, i) => `<button class="act" data-i="${i}" style="--c:#8b5cf6"><span class="ae">${s.cover}</span><span class="at">${h(s.title)}</span><span class="as">${p['s' + i] ? '⭐'.repeat(p['s' + i]) : '☆☆☆'}</span></button>`).join('')}</div>`,
+    <div class="acts">${STORIES.map((s, i) => `<button class="act" data-i="${i}" style="--c:#8b5cf6"><span class="ae">${s.cover}</span><span class="at">${h(s.title)}</span><span class="ameta">📍 ${h(s.place)} · ${s.pages.length} pages · ${s.qs.length} questions</span><span class="as">${p['s' + i] ? '⭐'.repeat(p['s' + i]) : '☆☆☆'}</span></button>`).join('')}</div>`,
   { title: 'Story Time', back: renderHome });
   say('Story time! Pick a story.');
   document.querySelectorAll('.act').forEach((b) => (b.onclick = () => { sfx.tap(); runStory(+b.dataset.i); }));
@@ -540,17 +540,49 @@ function runStory(si) {
     document.getElementById('prev').onclick = () => { i--; page(); };
     document.getElementById('next').onclick = () => { i++; sfx.tap(); page(); };
   };
+  // Questions: warm-up first, then harder. Little ones get fewer, easier questions.
+  const age = S.profile.age;
+  const pool = st.qs.filter((q) => age !== 'little' || q.lv <= 2);
+  const count = { little: 4, middle: 6, big: 8 }[age] || 6;
+  const hard = pool.filter((q) => q.lv === 3), easy = pool.filter((q) => q.lv < 3);
+  const chosen = (age === 'middle' ? [...shuffle(easy).slice(0, Math.max(0, count - hard.length)), ...hard] : pool.slice(0, count))
+    .slice(0, count).sort((a, b) => a.lv - b.lv);
+  const nOpts = age === 'little' ? 3 : 4;
+  let qi = 0, firstTry = 0;
+  const lookBack = () => modal(`<h2>📖 ${h(st.title)}</h2><div class="lookback">${st.pages.map((p, k) => `<p><b>${k + 1}.</b> ${h(p.t)}</p>`).join('')}</div>`);
   const question = () => {
-    const opts = shuffle(st.opts.map((o, k) => ({ o, ok: k === st.a })));
-    let mistakes = 0;
-    screen(`${progressDots(st.pages.length, st.pages.length + 1)}
-      <div class="prompt"><div>${h(st.q)}</div><button class="iconbtn" id="rep">🔊</button></div>
-      <div class="answers">${opts.map((x, k) => `<button class="btn answer" data-k="${k}">${h(x.o)}</button>`).join('')}</div>`,
+    if (qi === chosen.length) {
+      const ratio = firstTry / chosen.length;
+      return finish(t, 's' + si, ratio >= 0.85 ? 3 : ratio >= 0.6 ? 2 : 1, renderStories, `You got ${firstTry} of ${chosen.length} questions right the first time!`);
+    }
+    const q = chosen[qi];
+    const opts = shuffle([{ o: q.o[0], ok: true }, ...shuffle(q.o.slice(1)).slice(0, nOpts - 1).map((o) => ({ o, ok: false }))]);
+    let tries = 0, done = false;
+    const tag = ['', '🧠 Remember', '🔎 Understand', '🔥 Think hard'][q.lv];
+    screen(`${progressDots(qi, chosen.length)}
+      <div class="qhead"><span class="lvtag lv${q.lv}">${tag}</span><span class="count">Question ${qi + 1} of ${chosen.length}</span></div>
+      <div class="prompt qprompt"><div>${h(q.q)}</div><button class="iconbtn" id="rep" aria-label="Hear again">🔊</button></div>
+      <div class="answers">${opts.map((x, k) => `<button class="btn answer" data-k="${k}">${h(x.o)}</button>`).join('')}</div>
+      <div id="why"></div>
+      <button class="btn wide" id="look">📖 Look back at the story</button>`,
     { title: st.title, back: renderStories });
-    say(st.q); document.getElementById('rep').onclick = () => say(st.q);
+    say(q.q); document.getElementById('rep').onclick = () => say(q.q);
+    document.getElementById('look').onclick = lookBack;
+    const reveal = (good) => {
+      done = true;
+      document.querySelectorAll('.answer').forEach((b) => { b.disabled = !opts[+b.dataset.k].ok; if (opts[+b.dataset.k].ok) b.classList.add('right'); });
+      document.getElementById('why').innerHTML = `<div class="whybox ${good ? 'good' : ''}"><b>${good ? pick(CHEERS) : 'Here is the answer:'}</b> ${h(q.why)}</div>
+        <button class="btn primary wide" id="nextq">${qi === chosen.length - 1 ? 'See my stars ⭐' : 'Next question ▶'}</button>`;
+      say((good ? pick(CHEERS) + ' ' : 'The answer is: ' + q.o[0] + '. ') + q.why);
+      document.getElementById('nextq').onclick = () => { qi++; sfx.tap(); question(); };
+    };
     document.querySelectorAll('.answer').forEach((b) => (b.onclick = () => {
-      if (opts[+b.dataset.k].ok) { b.classList.add('right'); sfx.good(); say(pick(CHEERS)); setTimeout(() => finish(t, 's' + si, mistakes ? 2 : 3, renderStories), 1100); }
-      else { mistakes++; b.classList.add('wrong'); sfx.bad(); say(pick(TRYAGAIN)); }
+      if (done || b.classList.contains('wrong')) return;
+      if (opts[+b.dataset.k].ok) { if (tries === 0) firstTry++; sfx.good(); reveal(true); }
+      else {
+        tries++; b.classList.add('wrong'); sfx.bad();
+        if (tries >= 2) reveal(false); else { say('Not quite. Think again!'); toast('Think again!', false); }
+      }
     }));
   };
   page();
@@ -564,7 +596,7 @@ function updateStreak() {
   S.streak.count = S.streak.last === y ? S.streak.count + 1 : 1;
   S.streak.last = d;
 }
-function finish(t, act, stars, backFn) {
+function finish(t, act, stars, backFn, note) {
   S.progress[t.id] = S.progress[t.id] || {};
   const prev = S.progress[t.id][act] || 0;
   S.progress[t.id][act] = Math.max(prev, stars);
@@ -582,7 +614,7 @@ function finish(t, act, stars, backFn) {
       ${MASCOT}
       <h2>${pick(['Well done', 'Brilliant', 'Super', 'Fantastic'])}, ${h(S.profile.name)}!</h2>
       <div class="stars">${[1, 2, 3].map((k) => `<span class="${k <= stars ? 'on' : ''}" style="animation-delay:${k * 0.25}s">⭐</span>`).join('')}</div>
-      <p class="sub">+${stars} stars · ${S.stars} in total</p>
+      ${note ? `<p class="scoreline">${h(note)}</p>` : ''}<p class="sub">+${stars} stars · ${S.stars} in total</p>
       ${newSticker ? `<div class="newsticker"><span>${newSticker}</span>New sticker unlocked!</div>` : `<p class="sub">${5 - (S.stars % 5)} more ⭐ to your next sticker</p>`}
       <div class="navrow"><button class="btn" id="again">🔁 Again</button><button class="btn primary" id="done">Continue ▶</button></div>
     </div>`, { title: t.title, back });

@@ -201,3 +201,18 @@ h1, h2, h3 { margin: .2em 0; line-height: 1.1; }
 .steps { font-size: 1.15rem; line-height: 1.6; padding-left: 1.3rem; }
 .kbd { background: #f3f4f6; border-radius: 6px; padding: 0 .3rem; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .stars span { transform: none; } }
+
+/* Story questions */
+.storypage p { font-size: 1.3rem; }
+.ameta { font-size: .8rem; color: var(--muted); text-align: center; line-height: 1.2; }
+.qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
+.lvtag { font-weight: 800; font-size: .9rem; padding: .2rem .7rem; border-radius: 99px; color: #fff; }
+.lvtag.lv1 { background: #3b82f6; } .lvtag.lv2 { background: #f59e0b; } .lvtag.lv3 { background: #ef4444; }
+.qprompt { font-size: 1.25rem; text-align: left; justify-content: space-between; flex-wrap: nowrap; }
+.answer { text-align: left; font-size: 1.1rem; line-height: 1.25; }
+.answer:disabled { opacity: .35; }
+.answer.right:disabled { opacity: 1; }
+.whybox { margin-top: 1rem; background: #fff7ed; border: 3px solid #fdba74; border-radius: 18px; padding: .8rem 1rem; font-size: 1.1rem; line-height: 1.35; }
+.whybox.good { background: #ecfdf5; border-color: #6ee7b7; }
+.scoreline { font-size: 1.15rem; font-weight: 800; color: var(--green); margin: .3rem 0; }
+.lookback { max-height: 55vh; overflow: auto; font-size: 1.05rem; line-height: 1.4; margin-bottom: .5rem; }

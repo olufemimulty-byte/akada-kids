@@ -160,53 +160,7 @@ const MARKET = [
   { en: 'Mango', e: '🥭', p: [100, 200, 300] }, { en: 'Juice', e: '🧃', p: [200, 400, 600] },
 ];
 
-// Original short stories, written for Akada Kids.
-const STORIES = [
-  {
-    title: 'Ìjàpá and the Big Yam', cover: '🐢',
-    pages: [
-      { s: '🐢🌾🏡', t: 'Ìjàpá the tortoise lived near a big farm in the village.' },
-      { s: '🍠🍠🍠', t: 'One day the farmers dug up many big yams. "I want ALL the yams!" said Ìjàpá.' },
-      { s: '🐢🍠💥', t: 'He tried to carry ten yams on his back. They were too heavy! Ìjàpá fell down. Gbam!' },
-      { s: '🐐🐔🐢', t: 'Goat and Hen came to help him up. "Let us carry them together," they said.' },
-      { s: '🔥🍠😋', t: 'That evening everyone roasted yam and shared it. It tasted even sweeter together!' },
-    ],
-    q: 'What did Ìjàpá learn?', opts: ['Sharing is better', 'Yams are blue', 'Goats can fly'], a: 0,
-  },
-  {
-    title: "Ada's Market Day", cover: '🧺',
-    pages: [
-      { s: '👧🏾👩🏾🧺', t: 'Ada woke up early. Today she was going to the market with Mama!' },
-      { s: '🍅🌶️🍌', t: 'The market was busy and colourful. Red tomatoes, green peppers and yellow bananas everywhere.' },
-      { s: '💵💵', t: 'Mama gave Ada two hundred naira. "You can buy oranges," she said.' },
-      { s: '🍊🍊', t: '"One orange is one hundred naira," said the seller. Ada counted: one hundred, two hundred. She could buy two!' },
-      { s: '👧🏾🍊👦🏾', t: 'Ada said "Thank you, Ma!" and gave one orange to her little brother Emeka.' },
-    ],
-    q: 'How many oranges did Ada buy?', opts: ['Two', 'Five', 'Ten'], a: 0,
-  },
-  {
-    title: 'Musa and the Rain', cover: '🌧️',
-    pages: [
-      { s: '👦🏾⚽🌤️', t: 'Musa was playing football with his friends when the sky turned dark.' },
-      { s: '🌧️⛈️🏃🏾', t: 'Drip, drop! The rain started to fall. Everyone ran home.' },
-      { s: '👵🏾👕👗', t: 'Musa saw old Mama Bisi trying to bring her clothes inside before they got wet.' },
-      { s: '👦🏾👵🏾🏠', t: 'Musa ran to help. Together they carried all the clothes inside quickly.' },
-      { s: '🌈😊', t: 'When the rain stopped there was a big rainbow. "Na gode, Musa! You are so kind," said Mama Bisi.' },
-    ],
-    q: 'How did Musa help?', opts: ['He carried the clothes inside', 'He went to sleep', 'He ate the rainbow'], a: 0,
-  },
-  {
-    title: 'Chidi Counts the Chickens', cover: '🐔',
-    pages: [
-      { s: '👦🏾🐔', t: 'Every morning Chidi helped Papa feed the chickens.' },
-      { s: '🐔🐔🐔🐔🐔', t: 'One, two, three, four, five! Five chickens came running for their corn.' },
-      { s: '🐔🐔🐔🐔❓', t: 'But today Chidi counted only four. "Papa, one chicken is missing!"' },
-      { s: '🌳🐔🐣', t: 'They looked behind the mango tree. There was the fifth chicken, sitting on her eggs!' },
-      { s: '🐣🐣🐣🎉', t: 'A few days later three fluffy chicks hatched. Now Chidi had even more to count!' },
-    ],
-    q: 'Where was the missing chicken?', opts: ['Behind the mango tree', 'On the roof', 'In the river'], a: 0,
-  },
-];
+// Stories live in stories.js
 
 const STICKERS = ['🦁', '🐘', '🦒', '🦓', '🐢', '🐐', '🐔', '🥁', '🪘', '⚽', '🚌', '🌍', '🥭', '🍍', '🌴', '🦜', '🦋', '🌈', '⭐', '👑', '🎈', '🏆', '🎨', '🚀'];
 

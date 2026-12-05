@@ -15,7 +15,7 @@
 | 🎨 Colours · 🦁 Animals · 🍛 Naija Food · 🧒🏾 My Body · 🔺 Shapes | Learn, Tap & Find, Memory |
 | 👋🏾 Greetings | When to say Ẹ káàárọ̀ / Ụtụtụ ọma / Ina kwana, and more |
 | 💵 Naira Market | Know your notes, shop at the market and pay the exact price |
-| 📖 Story Time | 4 original read-aloud stories with a question at the end |
+| 📖 Story Time | 6 original 10-page stories set across Nigeria (Enugu, Kano, Lagos, Delta, Nsukka), each with 8 questions: remember, understand and think-hard (maths, word meanings, lessons), with explanations |
 
 Plus: stars, a sticker book, a daily streak, and a grown-ups area (maths gate, progress, daily screen-time limit, language, voice speed).
 
