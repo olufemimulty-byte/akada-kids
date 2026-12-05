@@ -134,7 +134,7 @@ const TOPICS = [
   },
   {
     id: 'naira', title: 'Naira Market', emoji: '💵', color: '#0e9f6e',
-    acts: ['notes', 'market', 'challenge'],
+    acts: ['notecards', 'notes', 'who', 'market', 'challenge'],
     items: [],
   },
   {
@@ -144,11 +144,17 @@ const TOPICS = [
   },
 ];
 
-// Naira notes: colours are just for play, not copies of real banknote designs.
+// Naira notes. The drawn cards are "play notes": simple colours, not copies of real banknote designs.
+// "who" is the person (or people) pictured on the real note. Parents can add photos of real notes (stored on the phone only).
 const NOTES = [
-  { v: 10, c: '#f97316' }, { v: 20, c: '#16a34a' }, { v: 50, c: '#0ea5e9' },
-  { v: 100, c: '#7c3aed' }, { v: 200, c: '#0d9488' }, { v: 500, c: '#2563eb' },
-  { v: 1000, c: '#a16207' },
+  { v: 5, c: '#a855f7', words: 'Five naira', who: 'Abubakar Tafawa Balewa', heads: 1, fact: 'Nigeria’s first Prime Minister, when Nigeria became independent in 1960.' },
+  { v: 10, c: '#f97316', words: 'Ten naira', who: 'Alvan Ikoku', heads: 1, fact: 'A great teacher who worked hard so that more Nigerian children could go to school.' },
+  { v: 20, c: '#16a34a', words: 'Twenty naira', who: 'Murtala Muhammed', heads: 1, fact: 'A former Head of State of Nigeria. Lagos airport is named after him.' },
+  { v: 50, c: '#0ea5e9', words: 'Fifty naira', who: 'Four Nigerians', heads: 4, fact: 'The four people stand for Nigerians from different parts of the country, living together as one.' },
+  { v: 100, c: '#7c3aed', words: 'One hundred naira', who: 'Obafemi Awolowo', heads: 1, fact: 'First Premier of the old Western Region. He started free primary education there.' },
+  { v: 200, c: '#0d9488', words: 'Two hundred naira', who: 'Ahmadu Bello', heads: 1, fact: 'The Sardauna of Sokoto, first Premier of the old Northern Region.' },
+  { v: 500, c: '#2563eb', words: 'Five hundred naira', who: 'Nnamdi Azikiwe', heads: 1, fact: 'Nigeria’s first President. People lovingly called him “Zik”.' },
+  { v: 1000, c: '#a16207', words: 'One thousand naira', who: 'Aliyu Mai-Bornu and Clement Isong', heads: 2, fact: 'The first two Nigerians to lead the Central Bank of Nigeria, the bank that makes our money.' },
 ];
 
 const MARKET = [

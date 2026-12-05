@@ -107,8 +107,23 @@ function visual(item, topic, big) {
   if (topic && topic.id === 'abc') return `<span class="${cls}">${item.e}</span>`;
   return `<span class="${cls}">${item.e}</span>`;
 }
-function noteHTML(n, extra = '') {
-  return `<button class="note ${extra}" data-v="${n.v}" style="--nc:${n.c}"><span class="nv">${naira(n.v)}</span><span class="nn">${n.v}</span></button>`;
+/* Parent photos of real notes: kept only on this phone, never uploaded. */
+const PHOTO_KEY = 'akada-kids-note-photos';
+let notePhotos = {};
+try { notePhotos = JSON.parse(localStorage.getItem(PHOTO_KEY)) || {}; } catch (e) { notePhotos = {}; }
+function saveNotePhotos() { try { localStorage.setItem(PHOTO_KEY, JSON.stringify(notePhotos)); return true; } catch (e) { return false; } }
+const HEAD = (x, s) => `<g transform="translate(${x} 0) scale(${s})"><circle cx="0" cy="-14" r="9"/><path d="M-16 12 Q-16 -4 0 -4 Q16 -4 16 12 Z"/></g>`;
+function portraitSVG(n) {
+  const k = n.heads || 1;
+  const xs = k === 1 ? [0] : k === 2 ? [-11, 11] : [-24, -8, 8, 24];
+  return `<svg class="nport" viewBox="-36 -26 72 40" aria-hidden="true">${xs.map((x) => HEAD(x, k > 2 ? 0.6 : k === 2 ? 0.8 : 1)).join('')}</svg>`;
+}
+// opts.hideValue: hide the printed value (used when the child must recognise the note itself).
+// opts.name: show who is on the note (drawn notes only).
+function noteHTML(n, extra = '', opts = {}) {
+  const ph = notePhotos[n.v];
+  if (ph) return `<button class="note photo ${extra}" data-v="${n.v}" style="background-image:url(${ph})" aria-label="${naira(n.v)} note">${opts.hideValue ? '' : `<span class="nbadge">${naira(n.v)}</span>`}</button>`;
+  return `<button class="note ${extra}" data-v="${n.v}" style="--nc:${n.c}" aria-label="${naira(n.v)} note"><span class="nv">${naira(n.v)}</span>${portraitSVG(n)}${opts.name ? `<span class="nwho">${h(n.who)}</span>` : ''}<span class="nn">${n.v}</span><span class="nplay">PLAY NOTE</span></button>`;
 }
 const MASCOT = `<svg class="mascot" viewBox="0 0 120 100" aria-hidden="true">
   <ellipse cx="60" cy="88" rx="44" ry="6" fill="#0002"/>
@@ -227,7 +242,7 @@ const ACTS = {
   learn: { e: '🃏', t: 'Learn' }, quiz: { e: '👆', t: 'Tap & Find' }, memory: { e: '🧠', t: 'Memory' },
   trace: { e: '✍️', t: 'Trace' }, count: { e: '🧮', t: 'Count' }, notes: { e: '💵', t: 'Know your Naira' },
   market: { e: '🛒', t: 'Market Shopping' }, story: { e: '📖', t: 'Stories' },
-  challenge: { e: '🔥', t: 'Brain Challenge' },
+  challenge: { e: '🔥', t: 'Brain Challenge' }, notecards: { e: '🪪', t: 'Meet the Notes' }, who: { e: '🧑🏾‍💼', t: 'Who is on the note?' },
 };
 function renderTopic(id) {
   const t = topicById(id);
@@ -235,7 +250,7 @@ function renderTopic(id) {
   const p = S.progress[t.id] || {};
   screen(`
     <div class="topic-hero" style="--c:${t.color}"><span>${t.emoji}</span><h2>${h(t.title)}</h2></div>
-    <div class="acts">${t.acts.filter((a) => a !== 'challenge' || S.profile.age !== 'little').map((a) => `<button class="act" data-a="${a}" style="--c:${t.color}">
+    <div class="acts">${t.acts.filter((a) => !['challenge', 'who'].includes(a) || S.profile.age !== 'little').map((a) => `<button class="act" data-a="${a}" style="--c:${t.color}">
       <span class="ae">${ACTS[a].e}</span><span class="at">${ACTS[a].t}</span>
       <span class="as">${[1, 2, 3].map((k) => (p[a] >= k ? '⭐' : '☆')).join('')}</span></button>`).join('')}</div>`,
   { title: t.title, back: renderHome });
@@ -244,7 +259,7 @@ function renderTopic(id) {
 }
 function startAct(t, a) {
   if (limitReached()) return renderRest();
-  ({ learn: runLearn, quiz: runQuiz, memory: runMemory, trace: runTrace, count: runCount, notes: runNotes, market: runMarket, challenge: runChallenge }[a])(t, a);
+  ({ learn: runLearn, quiz: runQuiz, memory: runMemory, trace: runTrace, count: runCount, notes: runNotes, market: runMarket, challenge: runChallenge, notecards: runNoteCards, who: runWho }[a])(t, a);
 }
 
 /* ---------- Learn (flash cards) ---------- */
@@ -461,7 +476,7 @@ function runNotes(t) {
     const opts = shuffle([n, ...shuffle(pool.filter((x) => x !== n)).slice(0, Math.min(cfg.opts, pool.length) - 1)]);
     screen(`${progressDots(r, rounds)}
       <div class="prompt"><div>Find the <b>${naira(n.v)}</b> note</div><button class="iconbtn" id="rep">🔊</button></div>
-      <div class="notes">${opts.map((o) => noteHTML(o)).join('')}</div>`, { title: 'Know your Naira', back: () => renderTopic(t.id) });
+      <div class="notes">${opts.map((o) => noteHTML(o, '', { hideValue: true })).join('')}</div>`, { title: 'Know your Naira', back: () => renderTopic(t.id) });
     const sp = () => say(`Find the ${n.v} naira note`); sp(); document.getElementById('rep').onclick = sp;
     let locked = false;
     document.querySelectorAll('.note').forEach((b) => (b.onclick = () => {
@@ -469,6 +484,69 @@ function runNotes(t) {
       if (+b.dataset.v === n.v) { locked = true; b.classList.add('right'); sfx.good(); toast(pick(CHEERS)); say(`${n.v} naira!`);
         setTimeout(() => { r++; r < rounds ? round() : finish(t, 'notes', mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1); }, 1200);
       } else { mistakes++; b.classList.add('wrong'); sfx.bad(); toast(pick(TRYAGAIN), false); setTimeout(() => b.classList.remove('wrong'), 600); }
+    }));
+  };
+  round();
+}
+
+/* ---------- Naira: meet the notes (learn cards) ---------- */
+function runNoteCards(t) {
+  let i = 0;
+  const show = () => {
+    const n = NOTES[i];
+    const many = 1000 / n.v;
+    screen(`
+      <div class="flash" style="--c:${t.color}">
+        <div class="notes">${noteHTML(n, 'huge', { name: true })}</div>
+        <div class="word">${naira(n.v)}</div>
+        <div class="localword"><span class="lang">Say it</span>${h(n.words)}</div>
+        <div class="fact"><b>On this note:</b> ${h(n.who)}</div>
+        <div class="fact">${h(n.fact)}</div>
+        <div class="fact">💡 ${Number.isInteger(many) ? `${many} of these make ${naira(1000)}.` : ''}</div>
+        <button class="btn sound" id="hear">🔊 Hear it</button>
+      </div>
+      ${notePhotos[n.v] ? '' : '<p class="center sub">Grown-ups can add a photo of a real note in 🔒 Grown-ups → Naira photos.</p>'}
+      <div class="navrow"><button class="btn" id="prev" ${i === 0 ? 'disabled' : ''}>◀</button>
+        <span class="count">${i + 1} / ${NOTES.length}</span>
+        <button class="btn primary" id="next">${i === NOTES.length - 1 ? 'Finish ✔' : '▶'}</button></div>`,
+    { title: 'Meet the Notes', back: () => renderTopic(t.id) });
+    const speak = () => say(`${n.words}. On this note: ${n.who}. ${n.fact}`);
+    document.getElementById('hear').onclick = speak;
+    document.getElementById('prev').onclick = () => { i--; sfx.tap(); show(); };
+    document.getElementById('next').onclick = () => { sfx.tap(); if (i < NOTES.length - 1) { i++; show(); } else finish(t, 'notecards', 3); };
+    speak();
+  };
+  show();
+}
+
+/* ---------- Naira: who is on the note? ---------- */
+function runWho(t) {
+  const cfg = ageCfg();
+  const rounds = Math.min(cfg.rounds, 8); let r = 0, mistakes = 0;
+  const order = shuffle(NOTES);
+  const round = () => {
+    const n = order[r % order.length];
+    const others = shuffle(NOTES.filter((x) => x !== n)).slice(0, 3);
+    const byName = Math.random() < 0.5; // A: show note, pick the name.  B: show name, pick the note.
+    const opts = shuffle([n, ...others]);
+    const prompt = byName ? `Who is on this note?` : `Which note has ${n.who} on it?`;
+    screen(`${progressDots(r, rounds)}
+      <div class="prompt"><div>${h(prompt)}</div><button class="iconbtn" id="rep">🔊</button></div>
+      ${byName ? `<div class="notes">${noteHTML(n, 'huge')}</div><div class="answers">${opts.map((o) => `<button class="btn answer" data-v="${o.v}">${h(o.who)}</button>`).join('')}</div>`
+               : `<div class="notes">${opts.map((o) => noteHTML(o)).join('')}</div>`}
+      <div id="why"></div>`, { title: 'Who is on the note?', back: () => renderTopic(t.id) });
+    const sp = () => say(byName ? `Who is on the ${n.v} naira note?` : prompt); sp(); document.getElementById('rep').onclick = sp;
+    let over = false;
+    const pickEls = byName ? document.querySelectorAll('.answer') : document.querySelectorAll('.notes .note');
+    pickEls.forEach((b) => (b.onclick = () => {
+      if (over || b.classList.contains('wrong')) return;
+      if (+b.dataset.v === n.v) {
+        over = true; b.classList.add('right'); sfx.good();
+        document.getElementById('why').innerHTML = `<div class="whybox good"><b>${pick(CHEERS)}</b> ${h(n.who)} is on the ${naira(n.v)} note. ${h(n.fact)}</div>
+          <button class="btn primary wide" id="nextq">${r === rounds - 1 ? 'See my stars ⭐' : 'Next ▶'}</button>`;
+        say(`${n.who} is on the ${n.v} naira note. ${n.fact}`);
+        document.getElementById('nextq').onclick = () => { r++; sfx.tap(); r < rounds ? round() : finish(t, 'who', mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1); };
+      } else { mistakes++; b.classList.add('wrong'); sfx.bad(); toast(pick(TRYAGAIN), false); }
     }));
   };
   round();
@@ -697,6 +775,13 @@ function renderParent() {
       <label>Daily play limit</label>${sel('plimit', [[0, 'No limit'], [15, '15 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '1 hour']], S.settings.limit)}
       <button class="btn primary" id="psave">Save settings</button>
     </div>
+    <div class="card"><h3>📸 Naira photos</h3>
+      <p class="sub">Take a photo of the FRONT of each real note you have at home: lay it flat and fill the screen. The games will then use your real notes. Photos stay on this phone only and are never uploaded.</p>
+      <div class="photogrid">${NOTES.map((n) => `<div class="photocell">
+        ${notePhotos[n.v] ? `<img src="${notePhotos[n.v]}" alt="${naira(n.v)} photo">` : `<div class="nophoto">${naira(n.v)}</div>`}
+        <label class="btn small">${notePhotos[n.v] ? 'Change' : '📸 Add'}<input type="file" accept="image/*" capture="environment" data-v="${n.v}" hidden></label>
+        ${notePhotos[n.v] ? `<button class="btn small danger" data-del="${n.v}">Remove</button>` : ''}</div>`).join('')}</div>
+    </div>
     <div class="card"><h3>🔐 Privacy</h3><p class="sub">Akada Kids has no ads, no accounts and no tracking. Progress is saved only on this device.</p>
       <button class="btn danger" id="preset">Reset all progress</button></div>`,
   { title: 'Grown-ups', back: renderHome });
@@ -709,9 +794,36 @@ function renderParent() {
     S.settings.limit = +document.getElementById('plimit').value;
     S.time.override = false; save(); toast('Saved ✔'); renderParent();
   };
+  document.querySelectorAll('.photocell input[type=file]').forEach((inp) => (inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    try {
+      notePhotos[inp.dataset.v] = await shrinkPhoto(f);
+      if (!saveNotePhotos()) { delete notePhotos[inp.dataset.v]; toast('Phone storage is full', false); } else toast('Photo saved ✔');
+    } catch (e) { toast('Could not read that photo', false); }
+    renderParent();
+  }));
+  document.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => { delete notePhotos[b.dataset.del]; saveNotePhotos(); renderParent(); }));
   document.getElementById('preset').onclick = () => {
-    if (confirm('Erase all stars, stickers and progress on this device?')) { localStorage.removeItem(KEY); S = load(); renderOnboard(); }
+    if (confirm('Erase all stars, stickers, progress and naira photos on this device?')) { localStorage.removeItem(KEY); localStorage.removeItem(PHOTO_KEY); notePhotos = {}; S = load(); renderOnboard(); }
   };
+}
+
+// Make the photo small (and landscape) so it fits in the phone's storage.
+function shrinkPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const rotate = img.height > img.width;
+      const W = rotate ? img.height : img.width, H = rotate ? img.width : img.height;
+      const scale = Math.min(1, 560 / W);
+      const c = document.createElement('canvas'); c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+      const ctx = c.getContext('2d');
+      if (rotate) { ctx.translate(c.width, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(img, 0, 0, c.height, c.width); }
+      else ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src); resolve(c.toDataURL('image/jpeg', 0.72));
+    };
+    img.onerror = reject; img.src = URL.createObjectURL(file);
+  });
 }
 
 /* ---------- Screen time ---------- */

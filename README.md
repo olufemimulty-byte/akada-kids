@@ -14,7 +14,7 @@
 | 🔢 123 | Learn 1–10 in English + Yoruba/Igbo/Hausa, Counting, Tap & Find, Memory |
 | 🎨 Colours · 🦁 Animals · 🍛 Naija Food · 🧒🏾 My Body · 🔺 Shapes | Learn, Tap & Find, Memory |
 | 👋🏾 Greetings | When to say Ẹ káàárọ̀ / Ụtụtụ ọma / Ina kwana, and more |
-| 💵 Naira Market | Know your notes, shop at the market and pay the exact price |
+| 💵 Naira Market | Meet the Notes (who is on each note, and why they matter), Know your Naira, Who is on the note?, Market Shopping, Brain Challenge. Parents can photograph their own real notes in the grown-ups area; photos stay on the phone and the games use them. |
 | 📖 Story Time | 6 original 10-page stories set across Nigeria (Enugu, Kano, Lagos, Delta, Nsukka), each with 8 questions: remember, understand and think-hard (maths, word meanings, lessons), with explanations |
 
 Every world (except Story Time) also has a 🔥 **Brain Challenge** for ages 5–8: fresh questions each time, covering spelling, word problems, times tables, sharing, number patterns, translating English ↔ Yoruba/Igbo/Hausa, naira change and comparing money, shapes and solids, and good manners. Ages 7–8 get harder questions and 10 per round.

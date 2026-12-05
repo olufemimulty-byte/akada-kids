@@ -1,7 +1,7 @@
 // Akada Kids service worker: makes the app work offline.
-const CACHE = 'akada-kids-v3';
+const CACHE = 'akada-kids-v4';
 const ASSETS = [
-  './', './index.html', './styles.css?v=3', './data.js?v=3', './stories.js?v=3', './challenge.js?v=3', './app.js?v=3', './manifest.webmanifest',
+  './', './index.html', './styles.css?v=4', './data.js?v=4', './stories.js?v=4', './challenge.js?v=4', './app.js?v=4', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
 ];
 
